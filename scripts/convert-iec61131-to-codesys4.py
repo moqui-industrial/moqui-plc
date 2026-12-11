@@ -485,7 +485,24 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--install-libraries", action="store_true",
                         help="install the libraries CODESYS 4 does not ship from the CODESYS 3.5 project archive")
     parser.add_argument("--build", action="store_true", help="resolve the libraries and compile after generating")
+    parser.add_argument(
+        "--tasks",
+        help="comma-separated list of tasks to enable (overrides CODESYS4_ENABLED_TASKS)",
+    )
+    parser.add_argument(
+        "--bus-task",
+        help="task running the I/O bus cycle (overrides CODESYS4_BUS_CYCLE_TASK; defaults to the first --tasks entry)",
+    )
     args = parser.parse_args(argv)
+    if args.tasks:
+        tasks = tuple(t.strip() for t in args.tasks.split(",") if t.strip())
+        if not tasks:
+            parser.error("--tasks must name at least one task")
+        config.CODESYS4_ENABLED_TASKS = tasks
+        if not args.bus_task:
+            config.CODESYS4_BUS_CYCLE_TASK = tasks[0]
+    if args.bus_task:
+        config.CODESYS4_BUS_CYCLE_TASK = args.bus_task
     if args.install_libraries:
         status = install_libraries()
         if status:
